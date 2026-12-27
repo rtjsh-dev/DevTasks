@@ -1,0 +1,15 @@
+# Services for local development, for people without MongoDB installed.
+#   docker compose up -d
+#   MONGODB_URI=mongodb://127.0.0.1:27019/trackhire, SMTP_HOST=127.0.0.1 and SMTP_PORT=1029 in server/.env
+# Emails show up at http://localhost:8029
+name: track-hire
+services:
+  mongo:
+    image: mongo:8
+    ports: ['127.0.0.1:27019:27017']
+    volumes: ['mongo-data:/data/db']
+  mail:
+    image: axllent/mailpit
+    ports: ['127.0.0.1:1029:1025', '127.0.0.1:8029:8025']
+volumes:
+  mongo-data:
