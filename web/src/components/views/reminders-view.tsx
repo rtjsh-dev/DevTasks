@@ -19,7 +19,7 @@ export function RemindersView() {
   const { data, error, refetch } = useReminders();
   const [adding, setAdding] = useState(false);
   return (
-    <div className="w-full max-w-4xl">
+    <>
       <PageHeader title="Reminders">
         <Button size="sm" onClick={() => setAdding(true)}>
           <Plus size={16} aria-hidden /> Add reminder
@@ -60,6 +60,6 @@ export function RemindersView() {
             </section>
           );
         })}
-    </div>
+    </>
   );
 }

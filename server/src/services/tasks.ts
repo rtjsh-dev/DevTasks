@@ -3,6 +3,7 @@ import { CLOSED, isClosed, MAX_TASKS, type Status } from '../lib/constants.js';
 import { todayIn } from '../lib/dates.js';
 import { HttpError, notFound } from '../lib/errors.js';
 import { escapeRegex, titleKey } from '../lib/normalize.js';
+import { FocusSession } from '../models/focus-session.js';
 import { Notification } from '../models/notification.js';
 import { Reminder } from '../models/reminder.js';
 import { Task, type TaskDoc } from '../models/task.js';
@@ -162,7 +163,12 @@ export async function moveTask(user: UserDoc, id: string, { status, beforeId }: 
 
 export async function deleteTask(userId: UserId, id: string) {
   const task = await findOwned(userId, id);
-  await Promise.all([Reminder.deleteMany({ userId, taskId: task._id }), Notification.deleteMany({ userId, taskId: task._id })]);
+  await Promise.all([
+    Reminder.deleteMany({ userId, taskId: task._id }),
+    Notification.deleteMany({ userId, taskId: task._id }),
+    // The time was still spent, so it stays in the history.
+    FocusSession.updateMany({ userId, taskId: task._id }, { taskId: null }),
+  ]);
   await task.deleteOne();
 }
 

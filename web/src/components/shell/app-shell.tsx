@@ -1,14 +1,16 @@
 'use client';
 
-import { BarChart3, Bell, CalendarDays, Columns3, Plus, Table2, User } from 'lucide-react';
+import { BarChart3, Bell, CalendarDays, Columns3, Plus, Table2, Timer, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { api, openFresh } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { useMe } from '@/lib/queries';
+import { FocusClock } from '../focus/focus-clock';
 import { Logo } from '../logo';
 import { Menu, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from '../menu';
+import { PageContainer } from '../page-container';
 import { useAddTask } from '../tasks/add-task';
 import { useTheme, type Theme } from '../theme';
 import { Button, IconButton } from '../ui';
@@ -18,6 +20,7 @@ const LINKS = [
   { href: '/board', label: 'Board', icon: Columns3, filtered: true },
   { href: '/table', label: 'Table', icon: Table2, filtered: true },
   { href: '/calendar', label: 'Calendar', icon: CalendarDays, filtered: true },
+  { href: '/focus', label: 'Focus', icon: Timer, filtered: false },
   { href: '/reminders', label: 'Reminders', icon: Bell, filtered: false },
   { href: '/analytics', label: 'Analytics', icon: BarChart3, filtered: false },
 ];
@@ -90,25 +93,28 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only z-50 bg-primary p-4 text-on-primary focus:not-sr-only focus:absolute">
         Skip to content
       </a>
-      <header className="flex h-16 items-center gap-2 px-4 md:gap-4 md:px-8">
-        <Link href="/board" aria-label="DevTasks board" className="mr-auto lg:mr-2">
-          <Logo />
-        </Link>
-        <nav aria-label="Main" className="mr-auto hidden lg:flex">
-          <Suspense>
-            <NavLinks />
-          </Suspense>
-        </nav>
-        <Button size="sm" variant="primary" onClick={() => add()} className="max-sm:w-10 max-sm:px-0">
-          <Plus size={20} aria-hidden />
-          <span className="max-sm:sr-only">Add task</span>
-        </Button>
-        <div className="flex">
-          <NotificationBell />
-          <AccountMenu />
-        </div>
+      <header>
+        <PageContainer className="flex h-16 items-center gap-2 md:gap-4">
+          <Link href="/board" aria-label="DevTasks board" className="mr-auto lg:mr-2">
+            <Logo />
+          </Link>
+          <nav aria-label="Main" className="mr-auto hidden lg:flex">
+            <Suspense>
+              <NavLinks />
+            </Suspense>
+          </nav>
+          <FocusClock />
+          <Button size="sm" variant="primary" onClick={() => add()} className="max-sm:w-10 max-sm:px-0">
+            <Plus size={20} aria-hidden />
+            <span className="max-sm:sr-only">Add task</span>
+          </Button>
+          <div className="flex">
+            <NotificationBell />
+            <AccountMenu />
+          </div>
+        </PageContainer>
       </header>
-      <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col px-4 py-6 outline-none md:px-8">
+      <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col py-6 outline-none">
         {children}
       </main>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-ground lg:hidden">

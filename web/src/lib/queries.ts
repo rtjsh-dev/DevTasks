@@ -15,7 +15,7 @@ import { applyMove } from './board';
 import { todayIn } from './dates';
 import { toQuery, type Filters } from './filters';
 import { STATUS_LABELS, type Status } from './status';
-import type { Analytics, Me, Notification, Reminder, Task, TaskDetail } from './types';
+import type { Analytics, FocusOverview, Me, Notification, Reminder, Task, TaskDetail } from './types';
 
 export const useMe = () => {
   const { data } = useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/me'), staleTime: 60_000 });
@@ -59,7 +59,12 @@ export const useNotifications = () =>
 
 export const useAnalytics = () => useQuery({ queryKey: ['analytics'], queryFn: () => api<Analytics>('/analytics') });
 
-const DERIVED: QueryKey[] = [['tasks'], ['tags'], ['reminders'], ['notifications'], ['analytics']];
+export const useFocusOverview = () => useQuery({ queryKey: ['focus'], queryFn: () => api<FocusOverview>('/focus') });
+
+export const useTaskFocus = (id: string) =>
+  useQuery({ queryKey: ['focus', id], queryFn: () => api<{ seconds: number; sessions: number }>(`/focus/tasks/${id}`) });
+
+const DERIVED: QueryKey[] = [['tasks'], ['tags'], ['reminders'], ['notifications'], ['analytics'], ['focus']];
 
 /** Everything on screen that depends on tasks loads again. */
 export const refreshTasks = (client: QueryClient) =>

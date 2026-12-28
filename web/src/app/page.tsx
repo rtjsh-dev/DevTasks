@@ -1,14 +1,13 @@
 import Link from 'next/link';
+import { BackToTop } from '@/components/landing/back-to-top';
 import { Features } from '@/components/landing/features';
 import { LandingBoard, LandingProvider, LandingStairs, SamplePicker } from '@/components/landing/landing';
 import { OwnTaskForm } from '@/components/landing/own-task';
+import { Logo } from '@/components/logo';
+import { PageContainer } from '@/components/page-container';
 import { PublicHeader } from '@/components/public-header';
 import { buttonClass } from '@/components/ui';
-import { cx } from '@/lib/cx';
 import { getMe } from '@/lib/session';
-
-/** Uses the width of the window, up to where lines and cards would get too long. */
-const COLUMN = 'mx-auto w-full max-w-[1600px] px-4 md:px-8 xl:px-12';
 
 export default async function Page() {
   // The start page still works when the API is down.
@@ -16,7 +15,7 @@ export default async function Page() {
   const home = me && { href: '/board', label: 'Open your board' };
   return (
     <div className="landing">
-      <PublicHeader className={COLUMN}>
+      <PublicHeader>
         {home ? (
           <Link href={home.href} className={buttonClass({ size: 'sm' })}>
             {home.label}
@@ -27,7 +26,7 @@ export default async function Page() {
           </Link>
         )}
       </PublicHeader>
-      <main className={COLUMN}>
+      <PageContainer as="main">
         <LandingProvider>
           <div className="grid items-center gap-x-8 pb-10 lg:grid-cols-[5fr_7fr]">
             <div className="pt-8 lg:py-8">
@@ -67,20 +66,27 @@ export default async function Page() {
             </div>
           </section>
         </LandingProvider>
-      </main>
-      <section aria-label="What DevTasks does" className={cx(COLUMN, 'py-16 md:py-24')}>
+      </PageContainer>
+      <PageContainer as="section" aria-label="What DevTasks does" className="py-16 md:py-24">
         <Features />
-      </section>
-      <section aria-labelledby="plan-title" className="band band-accent py-16 md:py-20">
-        <div className={cx(COLUMN, 'reveal flex flex-wrap items-center justify-between gap-x-8 gap-y-6')}>
+      </PageContainer>
+      <section aria-labelledby="plan-title" className="band band-deep py-16 md:py-20">
+        <PageContainer className="reveal flex flex-col items-center gap-6 text-center">
           <h2 id="plan-title" className="text-[2rem] leading-10 tracking-[-0.02em]">
             Plan tomorrow in two minutes
           </h2>
           <Link href="/board" className={buttonClass({ variant: 'primary' })}>
             Open your board
           </Link>
-        </div>
+        </PageContainer>
       </section>
+      <BackToTop />
+      <footer className="band band-deepest">
+        <PageContainer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
+          <Logo />
+          <p>Made by Rajesh</p>
+        </PageContainer>
+      </footer>
     </div>
   );
 }

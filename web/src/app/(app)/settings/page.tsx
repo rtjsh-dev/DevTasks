@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { PageContainer } from '@/components/page-container';
 import { SettingsView } from '@/components/views/settings-view';
 
 export const metadata: Metadata = { title: 'Settings' };
 
 export default function Page() {
   return (
-    <Suspense>
-      <SettingsView />
-    </Suspense>
+    <PageContainer size="narrow">
+      <Suspense>
+        <SettingsView />
+      </Suspense>
+    </PageContainer>
   );
 }

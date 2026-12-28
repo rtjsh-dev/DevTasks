@@ -10,6 +10,7 @@ import { errorHandler, sameOriginOnly } from './middleware/http.js';
 import { openapi } from './openapi.js';
 import { analyticsRoutes, notificationRoutes, reminderRoutes } from './routes/activity.js';
 import { authRoutes } from './routes/auth.js';
+import { focusRoutes } from './routes/focus.js';
 import { meRoutes } from './routes/me.js';
 import { taskRoutes } from './routes/tasks.js';
 
@@ -40,6 +41,7 @@ export function createApp() {
   app.use('/api/reminders', requireVerified, reminderRoutes);
   app.use('/api/notifications', requireVerified, notificationRoutes);
   app.use('/api/analytics', requireVerified, analyticsRoutes);
+  app.use('/api/focus', requireVerified, focusRoutes);
 
   app.use('/api', () => {
     throw new HttpError(404, 'not_found', 'There is nothing at this address.');

@@ -37,7 +37,7 @@ const endpoints: Record<string, Partial<Record<Method, Endpoint>>> = {
   '/auth/reset-password': { post: { tag: 'Accounts', summary: 'Set a new password with a reset token', body: schemas.resetPasswordBody, ok: [200, 'The user, logged in. All other sessions end.'], errors: { 429: 'Too many attempts.' }, open: true } },
   '/me': {
     get: { tag: 'Accounts', summary: 'Get the profile', ok: [200, 'The profile'] },
-    patch: { tag: 'Accounts', summary: 'Change the name, time zone or reminder preferences', body: schemas.updateMeBody, ok: [200, 'The updated profile'] },
+    patch: { tag: 'Accounts', summary: 'Change the name, time zone, reminder preferences or focus timer', body: schemas.updateMeBody, ok: [200, 'The updated profile'] },
     delete: { tag: 'Accounts', summary: 'Delete the account and all of its data', body: schemas.deleteMeBody, ok: [204, 'Deleted'] },
   },
 
@@ -73,6 +73,10 @@ const endpoints: Record<string, Partial<Record<Method, Endpoint>>> = {
   '/notifications/{id}/read': { patch: { tag: 'Notifications', summary: 'Mark one notification as read', ok: [200, 'The notification'], errors: missing } },
 
   '/analytics': { get: { tag: 'Analytics', summary: 'Tasks finished each week, time in each status and progress by tag', ok: [200, 'Analytics'] } },
+
+  '/focus': { get: { tag: 'Focus', summary: 'Focus time today and in the last 7 days, the streak and recent sessions', ok: [200, 'Focus time'] } },
+  '/focus/sessions': { post: { tag: 'Focus', summary: 'Save a focus session. Sending the same id again changes nothing.', body: schemas.createFocusSessionBody, ok: [201, 'The session'] } },
+  '/focus/tasks/{id}': { get: { tag: 'Focus', summary: 'Focus time spent on one task', ok: [200, 'Seconds and number of sessions'], errors: missing } },
 };
 
 const errorBody = { content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };

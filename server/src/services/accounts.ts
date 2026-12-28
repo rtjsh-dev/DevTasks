@@ -2,6 +2,7 @@ import type { CookieOptions, Response } from 'express';
 import mongoose from 'mongoose';
 import { config } from '../config.js';
 import { hashToken, newToken } from '../lib/crypto.js';
+import { FocusSession } from '../models/focus-session.js';
 import { Notification } from '../models/notification.js';
 import { Reminder } from '../models/reminder.js';
 import { Task } from '../models/task.js';
@@ -57,6 +58,7 @@ export async function deleteAccount(userId: UserDoc['_id']) {
     Notification.deleteMany({ userId }),
     Reminder.deleteMany({ userId }),
     Task.deleteMany({ userId }),
+    FocusSession.deleteMany({ userId }),
     deleteTrackHireData(userId),
   ]);
   await User.deleteOne({ _id: userId });

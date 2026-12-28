@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { api, ApiError, messageOf, openFresh } from '@/lib/api';
+import { MODE_LABELS, MODES } from '@/lib/focus';
 import { useMe } from '@/lib/queries';
 import type { Me } from '@/lib/types';
 import { Dialog } from '../dialog';
@@ -20,6 +21,7 @@ function useSaveProfile() {
       client.setQueryData(['me'], me);
       void client.invalidateQueries({ queryKey: ['reminders'] });
       void client.invalidateQueries({ queryKey: ['analytics'] });
+      void client.invalidateQueries({ queryKey: ['focus'] });
       toast({ text: 'Settings saved.' });
     },
   });
@@ -43,6 +45,41 @@ function ProfilePanel() {
         {save.error && !Object.keys(errors).length && <Notice tone="error">{messageOf(save.error)}</Notice>}
         <Button type="submit" variant="primary" busy={save.isPending} className="self-start">
           Save profile
+        </Button>
+      </form>
+    </Panel>
+  );
+}
+
+function FocusPanel() {
+  const { timer } = useMe().user;
+  const save = useSaveProfile();
+  const errors = save.error instanceof ApiError ? save.error.fields : {};
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const lengths = Object.fromEntries(MODES.map((mode) => [mode, Number(data.get(mode))]));
+    save.mutate({ timer: { ...lengths, sound: data.has('sound'), autoStart: data.has('autoStart') } });
+  };
+  return (
+    <Panel title="Focus timer">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {MODES.map((mode) => (
+            <TextField key={mode} label={`${MODE_LABELS[mode]}, minutes`} name={mode} type="number" inputMode="numeric" required min={1} max={180} defaultValue={timer[mode]} error={errors[`timer.${mode}`]} />
+          ))}
+        </div>
+        <div>
+          <Checkbox name="sound" defaultChecked={timer.sound}>
+            Play a sound at the end
+          </Checkbox>
+          <Checkbox name="autoStart" defaultChecked={timer.autoStart}>
+            Start the next session or break by itself
+          </Checkbox>
+        </div>
+        {save.error && !Object.keys(errors).length && <Notice tone="error">{messageOf(save.error)}</Notice>}
+        <Button type="submit" variant="primary" busy={save.isPending} className="self-start">
+          Save focus settings
         </Button>
       </form>
     </Panel>
@@ -154,11 +191,12 @@ function DeletePanel() {
 
 export function SettingsView() {
   return (
-    <div className="w-full max-w-2xl">
+    <>
       <PageHeader title="Settings" />
       <div className="flex flex-col gap-4">
         <ProfilePanel />
         <RemindersPanel />
+        <FocusPanel />
         <Panel title="Your data">
           <p className="mb-4 max-w-prose text-muted">Move tasks in or out as a CSV file, which opens in any spreadsheet.</p>
           <div className="flex flex-wrap gap-2">
@@ -167,6 +205,6 @@ export function SettingsView() {
         </Panel>
         <DeletePanel />
       </div>
-    </div>
+    </>
   );
 }

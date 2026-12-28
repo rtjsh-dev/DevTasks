@@ -199,6 +199,11 @@
   --ground: light-dark(#f6f7fa, #1b1e26);
 }
 
+/* The start page has a bluer ground, for its deeper colours to sit on. */
+:root:has(.landing) {
+  --ground: light-dark(#f3f5fd, #171a26);
+}
+
 .landing {
   position: relative;
   isolation: isolate;
@@ -212,13 +217,13 @@
   z-index: -1;
   height: 56rem;
   background:
-    radial-gradient(48rem 30rem at 72% 20rem, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%),
-    radial-gradient(36rem 24rem at 12% 8rem, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%);
+    radial-gradient(48rem 30rem at 72% 20rem, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
+    radial-gradient(36rem 24rem at 12% 8rem, color-mix(in srgb, var(--color-doing) 24%, transparent), transparent 70%);
 }
 
 /* A shade across the whole window behind a section, so each one stands apart. */
 .band {
-  --shade: color-mix(in srgb, var(--ink) 4.5%, var(--ground));
+  --shade: color-mix(in srgb, var(--primary) 11%, var(--ground));
   position: relative;
 }
 
@@ -230,8 +235,22 @@
   background: var(--shade);
 }
 
-.band-accent {
-  --shade: color-mix(in srgb, var(--primary) 11%, var(--ground));
+/* The page ends in two deep blues, the same in both themes. */
+.band-deep {
+  --shade: #2b2399;
+  color: #fff;
+}
+
+.band-deepest {
+  --shade: #1a1560;
+  color: #dcdffa;
+}
+
+/* Holds a picture. Its colour is that of the status the picture is about, with a side like the steps in the 3D view. */
+.tray {
+  --muted: light-dark(#454c63, #c3c8d6);
+  background: light-dark(color-mix(in srgb, var(--stage) 42%, var(--ground)), color-mix(in srgb, var(--stage) 20%, var(--ground)));
+  box-shadow: 0 8px 0 light-dark(color-mix(in srgb, var(--stage) 85%, var(--ink)), color-mix(in srgb, var(--stage) 42%, var(--ground)));
 }
 
 .accent-text {
@@ -267,6 +286,21 @@
 :is(.landing, .auth) :is(a, button).bg-primary:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
+}
+
+/* On the deep blue, the main button is the light one. */
+.landing .band-deep a.bg-primary {
+  --cta: #fff;
+  color: #2b2399;
+  box-shadow: 0 10px 24px -10px #0d0a3a;
+}
+
+.landing .band-deep a.bg-primary:hover {
+  background: #e2e4fc;
+}
+
+.landing .band-deep a.bg-primary:focus-visible {
+  outline-color: #fff;
 }
 
 /* The story of one task. What joins the card slides in from the side, and reminders pop up. */

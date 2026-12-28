@@ -47,8 +47,7 @@ function useScenes(last: number, pace: number) {
   return [ref, scene] as const;
 }
 
-/** All pictures are equally wide and line up on the right, beside the text. */
-const PICTURE = 'mx-auto max-w-md lg:mr-0';
+const PICTURE = 'mx-auto max-w-md';
 
 /** The card from the board, always showing the colour of its status as its side. */
 function StoryCard({ status, today, day = true, due = true, children }: { status: Status; today: string; day?: boolean; due?: boolean; children?: ReactNode }) {
@@ -117,7 +116,7 @@ function Timeline({ today }: { today: string }) {
     <div ref={ref} className={PICTURE}>
       <StoryCard status="doing" today={today} />
       <div className="relative mt-8">
-        <span className="absolute inset-x-5 top-[1.1875rem] h-0.5 bg-line" />
+        <span className="absolute inset-x-5 top-[1.1875rem] h-0.5 bg-ink/20" />
         <span className="absolute left-5 top-[1.1875rem] h-0.5 w-[calc(50%-1.25rem)] origin-left bg-primary transition-transform duration-700" style={{ transform: `scaleX(${scene > 0 ? 1 : 0})` }} />
         <div className="relative grid grid-cols-3">
           <Stop icon={Play} name="Today" when="14:00" className="bg-doing text-on-stage" align="items-start" />
@@ -209,18 +208,21 @@ const STEPS = [
     title: 'Everything about a task in one place',
     text: 'Keep the dates, notes, reminders and the people involved together, so nothing has to be hunted for later.',
     Visual: Details,
+    status: 'todo',
   },
   {
     title: 'Nothing slips past',
     text: 'Get a nudge before a due date or a start time, and when something has been waiting on someone else for too long.',
     Visual: Timeline,
+    status: 'doing',
   },
   {
     title: 'See how you are doing',
     text: 'Count what you finished each week, how long tasks sit, and which kinds you get through.',
     Visual: Weeks,
+    status: 'done',
   },
-];
+] as const;
 
 /** Follows one task from the first detail to the weekly count. The pictures say nothing the text does not. */
 export function Features() {
@@ -228,13 +230,14 @@ export function Features() {
   return (
     <div className="mx-auto max-w-5xl">
       <ol className="flex flex-col gap-20 lg:gap-36">
-        {STEPS.map(({ title, text, Visual }) => (
+        {STEPS.map(({ title, text, Visual, status }) => (
           <li key={title} className="grid items-center gap-x-16 gap-y-8 lg:grid-cols-2">
             <div className="reveal">
               <h2 className="text-[2rem] leading-10 tracking-[-0.02em]">{title}</h2>
               <p className="mt-3 max-w-prose text-lg leading-7 text-muted">{text}</p>
             </div>
-            <div aria-hidden className="min-w-0">
+            {/* On a phone the tray runs to the edges, so the picture keeps its width. */}
+            <div aria-hidden className="tray min-w-0 px-4 py-8 max-sm:-mx-4 sm:rounded-panel sm:p-8" style={stageStyle(status)}>
               <Visual today={today} />
             </div>
           </li>

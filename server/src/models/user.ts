@@ -26,6 +26,14 @@ const userSchema = new Schema(
       /** How many days in Waiting before a nudge. */
       waitingDays: { type: Number, required: true, default: 3 },
     },
+    /** The focus timer. Lengths are in minutes. */
+    timer: {
+      focus: { type: Number, required: true, default: 25 },
+      short: { type: Number, required: true, default: 5 },
+      long: { type: Number, required: true, default: 15 },
+      sound: { type: Boolean, required: true, default: true },
+      autoStart: { type: Boolean, required: true, default: false },
+    },
     sessions: [
       {
         _id: false,
@@ -58,5 +66,12 @@ export const publicUser = (user: UserDoc) => ({
     deadlineLeadDays: user.prefs!.deadlineLeadDays,
     startLeadMinutes: user.prefs!.startLeadMinutes,
     waitingDays: user.prefs!.waitingDays,
+  },
+  timer: {
+    focus: user.timer!.focus,
+    short: user.timer!.short,
+    long: user.timer!.long,
+    sound: user.timer!.sound,
+    autoStart: user.timer!.autoStart,
   },
 });

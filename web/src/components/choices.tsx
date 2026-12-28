@@ -11,8 +11,8 @@ const FOCUS = 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ha
 /** Covers its label, so the whole shape can be pressed. */
 const HIDDEN_RADIO = 'peer absolute inset-0 m-0 cursor-pointer opacity-0';
 
-const Group = ({ legend, className, children }: { legend: string; className?: string; children: ReactNode }) => (
-  <fieldset className={cx('min-w-0', className)}>
+const Group = ({ legend, disabled, className, children }: { legend: string; disabled?: boolean; className?: string; children: ReactNode }) => (
+  <fieldset disabled={disabled} className={cx('min-w-0', className)}>
     <legend className="mb-1">{legend}</legend>
     {children}
   </fieldset>
@@ -52,25 +52,36 @@ interface SegmentedProps {
   legend: string;
   name: string;
   options: readonly (readonly [value: string, label: string])[];
-  defaultValue: string;
+  /** Give `value` instead when something else can change the choice. */
+  defaultValue?: string;
+  value?: string;
   onChange?: (value: string) => void;
+  disabled?: boolean;
   className?: string;
 }
 
 /** For a few short choices that can all be seen at once. */
-export const Segmented = ({ legend, name, options, defaultValue, onChange, className }: SegmentedProps) => (
-  <Group legend={legend} className={className}>
+export const Segmented = ({ legend, name, options, defaultValue, value: chosen, onChange, disabled, className }: SegmentedProps) => (
+  <Group legend={legend} disabled={disabled} className={className}>
     <div className="grid h-12 auto-cols-fr grid-flow-col gap-1 rounded-panel border border-control bg-surface p-1">
       {options.map(([value, label]) => (
         <label
           key={value}
           className={cx(
-            'relative flex items-center justify-center rounded-[5px] px-1 text-sm whitespace-nowrap hover:bg-hover',
+            'relative flex items-center justify-center rounded-[5px] px-1 text-sm whitespace-nowrap',
+            disabled ? 'not-has-checked:opacity-60' : 'hover:bg-hover',
             'has-checked:bg-primary/12 has-checked:font-bold has-checked:ring-1 has-checked:ring-primary',
             FOCUS,
           )}
         >
-          <input type="radio" name={name} value={value} defaultChecked={value === defaultValue} onChange={() => onChange?.(value)} className={HIDDEN_RADIO} />
+          <input
+            type="radio"
+            name={name}
+            value={value}
+            {...(chosen === undefined ? { defaultChecked: value === defaultValue } : { checked: value === chosen })}
+            onChange={() => onChange?.(value)}
+            className={cx(HIDDEN_RADIO, disabled && 'cursor-default')}
+          />
           {label}
         </label>
       ))}

@@ -206,7 +206,7 @@ function Dashboard({ data }: { data: Analytics }) {
 export function AnalyticsView() {
   const { data, error, refetch } = useAnalytics();
   return (
-    <div className="w-full max-w-7xl">
+    <>
       <PageHeader title="Analytics" />
       {data ? (
         <Dashboard data={data} />
@@ -221,6 +221,6 @@ export function AnalyticsView() {
           </div>
         </Loading>
       )}
-    </div>
+    </>
   );
 }

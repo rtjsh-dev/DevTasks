@@ -8,12 +8,14 @@ import { useState, type ReactNode } from 'react';
 import { api, ApiError, messageOf } from '@/lib/api';
 import { cx } from '@/lib/cx';
 import { dayName, longDate } from '@/lib/dates';
-import { refreshTasks, useMe, useTask, useTaskChange, useToday } from '@/lib/queries';
-import { STATUS_BG, STATUS_LABELS, type Status } from '@/lib/status';
+import { refreshTasks, useMe, useTask, useTaskChange, useTaskFocus, useToday } from '@/lib/queries';
+import { duration } from '@/lib/focus';
+import { isClosed, STATUS_BG, STATUS_LABELS, type Status } from '@/lib/status';
 import type { TaskDetail } from '@/lib/types';
 import { Due, PriorityText } from '../board/due';
 import { MoveMenu } from '../board/move-menu';
 import { ConfirmDialog, Dialog } from '../dialog';
+import { FocusButton } from '../focus/focus-button';
 import { TaskForm } from '../tasks/task-form';
 import { useToast } from '../toast';
 import { Button, buttonClass, Empty, Loading, LoadError, Notice, Panel, Skeleton, StatusChip } from '../ui';
@@ -76,7 +78,7 @@ function Detail({ task }: { task: TaskDetail }) {
   });
 
   return (
-    <div className="w-full max-w-7xl">
+    <>
       <Link href="/board" className="mb-2 inline-flex h-10 items-center gap-2 hover:underline">
         <ArrowLeft size={16} aria-hidden /> Board
       </Link>
@@ -98,6 +100,7 @@ function Detail({ task }: { task: TaskDetail }) {
               }
             />
           )}
+          {!archivedAt && !isClosed(status) && <FocusButton id={id} title={title} />}
           <Button size="sm" onClick={() => setDialog('edit')}>
             Edit
           </Button>
@@ -146,19 +149,21 @@ function Detail({ task }: { task: TaskDetail }) {
         error={remove.error ? messageOf(remove.error) : undefined}
         onConfirm={() => remove.mutate()}
       />
-    </div>
+    </>
   );
 }
 
 function Facts({ task }: { task: TaskDetail }) {
-  const { day, time, due, status, priority, place, tags } = task;
+  const { id, day, time, due, status, priority, place, tags } = task;
   const today = useToday();
+  const { data: focus } = useTaskFocus(id);
   const facts: [string, ReactNode][] = [
     ['Day', day && dayName(day, today)],
     ['Start time', time],
     ['Due date', due && <Due due={due} status={status} today={today} />],
     ['Priority', <PriorityText key="priority" priority={priority} />],
     ['Place', place],
+    ['Focus time', focus && (focus.seconds ? duration(focus.seconds) : <span className="text-muted">None yet</span>)],
   ];
   return (
     <section aria-label="Details" className="rounded-panel bg-surface p-4 sm:p-6">

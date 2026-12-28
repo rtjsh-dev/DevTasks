@@ -1,3 +1,4 @@
+import type { TimerSettings } from './focus';
 import type { Status } from './status';
 
 export type Priority = 'low' | 'medium' | 'high';
@@ -16,6 +17,7 @@ export interface User {
     startLeadMinutes: number;
     waitingDays: number;
   };
+  timer: TimerSettings;
 }
 
 export interface Me {
@@ -86,6 +88,22 @@ export interface Analytics {
   perWeek: { weekStart: string; count: number }[];
   statusTimes: { status: Status; averageDays: number | null; moves: number }[];
   tags: { tag: string; total: number; done: number; doneRate: number }[];
+}
+
+export interface FocusDay {
+  /** YYYY-MM-DD */
+  day: string;
+  seconds: number;
+  completed: number;
+}
+
+export interface FocusOverview {
+  today: FocusDay;
+  /** The last seven days, today last. */
+  week: FocusDay[];
+  /** Days in a row with a finished session. */
+  streak: number;
+  recent: { id: string; taskId: string | null; title: string; startedAt: string; seconds: number; completed: boolean }[];
 }
 
 export interface ImportResult {

@@ -16,6 +16,7 @@ It began as TrackHire, a job application tracker. That version is still in the h
 - **3D stairs:** the same tasks as blocks on a flight of stairs above the board. Drag a block to another step to move the task, or select it to open it. The stairs can be hidden.
 - **Tasks:** the day you plan to do it, start time, due date, priority, tags, place, notes, the people involved, and a warning when the same task is added twice.
 - **Reminders:** at 9:00 the day before a due date, 15 minutes before a start time, and after 3 days in Waiting. They come in the app and by email, and Settings changes when. Add your own, snooze them or mark them as done.
+- **Focus:** a timer for sessions of 25 minutes with breaks in between, and a long break after four. Pick a task and the time counts for it. It goes on after a reload, on every page and in every tab, and shows today's time, the last seven days and your streak. Settings changes the lengths, the sound and whether the next one starts by itself.
 - **Views:** search and filters shared by the board, table and calendar. CSV import and export.
 - **Analytics:** tasks finished per week, time in each status, and how much of each tag is done, plus a 3D view of where everything is now.
 - **Start page:** works without an account. Switch between sample days, move the tasks on the board or the 3D stairs, and add your own. What you add waits in the browser tab and goes to your board when you sign up.
@@ -66,11 +67,12 @@ browser ──> Next.js (web) ──/api/*──> Express (server) ──> Mongo
 ```
 
 - The browser only talks to the web app, which passes `/api` requests on. The session cookie is HTTP-only and stays on one domain.
-- There are four collections: `users` (with sessions), `tasks` (with people and status history), `taskreminders` and `tasknotifications`. The database is still called `trackhire`, so accounts made before carry over. Their job applications stay where they are and are not read.
+- There are five collections: `users` (with sessions), `tasks` (with people and status history), `taskreminders`, `tasknotifications` and `focussessions`. The database is still called `trackhire`, so accounts made before carry over. Their job applications stay where they are and are not read.
 - Each request looks up data by its owner, so another person's id answers 404. `server/test/tasks.test.ts` checks this.
 - Signing up with an email sends a 6-digit code, and the API answers 403 to everything but the profile until it is entered. A code lasts 15 minutes and five tries. A password reset link and Google sign-in confirm the email too. See `server/src/services/verification.ts`.
 - Google accounts are recognised by Google's permanent id. When one joins an account whose email was never confirmed, the old password and sessions end, because someone else may have made it. See `server/src/services/google.ts`.
 - Automatic reminders are worked out from the task each time it changes, in `server/src/services/reminders.ts`.
+- The focus timer runs in the browser, from a saved end time, in `web/src/lib/focus.ts` and `focus-store.ts`. Sessions that cannot be sent wait in local storage. Each has an id made in the browser, so sending it again saves it once.
 - A task's day and due date are plain dates, not moments, so they read the same in every time zone. When a task is moved off a day before it is done, that day is remembered as missed.
 - The theme colours are in `web/src/app/globals.css`. The 3D views on the start page, the board and Analytics read them from there, in `web/src/components/stacks/scene.ts`. They use three.js, which loads after the page.
 

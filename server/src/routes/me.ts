@@ -19,10 +19,11 @@ meRoutes.get('/', async (req, res) => {
 });
 
 meRoutes.patch('/', async (req, res) => {
-  const { prefs, ...fields } = check(updateMeBody, req.body);
+  const { prefs, timer, ...fields } = check(updateMeBody, req.body);
   const { user } = req;
   user.set(fields);
   for (const [name, value] of Object.entries(prefs ?? {})) user.set(`prefs.${name}`, value);
+  for (const [name, value] of Object.entries(timer ?? {})) user.set(`timer.${name}`, value);
   const affectsReminders = user.isModified('timeZone') || user.isModified('prefs');
   await user.save();
   if (affectsReminders) await syncAllReminders(user);

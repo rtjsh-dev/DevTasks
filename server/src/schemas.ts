@@ -35,6 +35,10 @@ export const googleStartQuery = z.object({ timeZone: timeZone.catch('UTC') });
 export const forgotPasswordBody = z.object({ email });
 export const resetPasswordBody = z.object({ token: z.string().min(1).max(200), password: newPassword });
 
+/** The longest a focus session or break can be. */
+const MAX_MINUTES = 180;
+const minutes = z.number({ error: 'Enter a number of minutes.' }).int('Use whole minutes.').min(1, 'Use at least 1 minute.').max(MAX_MINUTES, `Use ${MAX_MINUTES} minutes or fewer.`);
+
 export const updateMeBody = z
   .object({
     name: required(80, 'Enter your name.'),
@@ -48,6 +52,7 @@ export const updateMeBody = z
         waitingDays: z.number().int().min(1).max(60),
       })
       .partial(),
+    timer: z.object({ focus: minutes, short: minutes, long: minutes, sound: z.boolean(), autoStart: z.boolean() }).partial(),
   })
   .partial();
 /** The password, or the account's email for people who only log in with Google. */
@@ -115,5 +120,15 @@ export const updateReminderBody = z
   .object({ status: z.literal('done') })
   .or(z.object({ snoozeUntil: moment.refine((date) => date > new Date(), 'Pick a time in the future.') }));
 export const remindersQuery = z.object({ taskId: objectId.optional() });
+
+/** A little ahead is fine, because the clock of a device can be off. */
+const CLOCK_SLACK = 3_600_000;
+export const createFocusSessionBody = z.object({
+  id: z.uuid('Not a valid id.'),
+  taskId: objectId.nullable().default(null),
+  startedAt: moment.refine((date) => date.getTime() < Date.now() + CLOCK_SLACK, 'A session cannot start in the future.'),
+  seconds: z.number().int().min(1).max(MAX_MINUTES * 60),
+  completed: z.boolean(),
+});
 
 export const importBody = z.object({ csv: z.string().min(1, 'Choose a CSV file.').max(1_000_000), dryRun: z.boolean().default(false) });
