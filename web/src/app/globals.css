@@ -2,7 +2,7 @@
 
 /*
  * DevTasks theme. Plain surfaces and one blue for actions, so the stage colours are the only other colour.
- * Dark is the default. data-theme is set on <html> from the "theme" cookie.
+ * Dark is the default. data-theme is set on <html> from the "devtasks_theme" cookie.
  */
 :root {
   color-scheme: dark;

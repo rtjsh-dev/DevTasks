@@ -13,8 +13,9 @@ export const metadata: Metadata = {
 
 const COLORS = { light: '#f6f7fa', dark: '#262a33' };
 
+/** Dark, unless something else was chosen. Choices from before dark was the default are in a cookie named "theme", and no longer count. */
 async function savedTheme() {
-  const theme = (await cookies()).get('theme')?.value;
+  const theme = (await cookies()).get('devtasks_theme')?.value;
   return theme === 'light' || theme === 'system' ? theme : 'dark';
 }
 

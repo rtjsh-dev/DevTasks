@@ -19,7 +19,7 @@ export function useTheme() {
   const theme = useSyncExternalStore(subscribe, current, () => 'dark' as Theme);
   const setTheme = useCallback((next: Theme) => {
     document.documentElement.dataset.theme = next;
-    document.cookie = `theme=${next}; path=/; max-age=${YEAR}; samesite=lax`;
+    document.cookie = `devtasks_theme=${next}; path=/; max-age=${YEAR}; samesite=lax`;
     listeners.forEach((listener) => listener());
   }, []);
   return { theme, setTheme };
