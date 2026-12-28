@@ -22,6 +22,8 @@ interface StacksProps<Item extends Block> {
   hint: ReactNode;
   /** Turns gently on its own. */
   sway?: boolean;
+  /** For the stairs: a flag that rises with the share of tasks that is done, and confetti for each one finished. */
+  lively?: boolean;
   className?: string;
 }
 
@@ -38,7 +40,7 @@ export const DragHint = ({ select }: { select: string }) => (
  * The statuses as stacks of blocks, one block for each task. Drag to turn it.
  * It is an extra way to look at the board, so everything in it can also be done there with a keyboard.
  */
-export function Stacks<Item extends Block>({ blocks, layout, nameOf, onSelect, onMove, hint, sway = false, className }: StacksProps<Item>) {
+export function Stacks<Item extends Block>({ blocks, layout, nameOf, onSelect, onMove, hint, sway = false, lively = false, className }: StacksProps<Item>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const names = useRef<HTMLUListElement>(null);
   const tip = useRef<HTMLParagraphElement>(null);
@@ -73,6 +75,7 @@ export function Stacks<Item extends Block>({ blocks, layout, nameOf, onSelect, o
           layout,
           still: prefersReducedMotion(),
           sway,
+          lively,
           onHover: setHovered,
           onSelect: select,
           onMove: movable ? move : undefined,
@@ -101,7 +104,7 @@ export function Stacks<Item extends Block>({ blocks, layout, nameOf, onSelect, o
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [layout, sway, movable]);
+  }, [layout, sway, lively, movable]);
 
   useEffect(() => scene.current?.setBlocks(blocks), [blocks]);
 

@@ -2,10 +2,10 @@
 
 /*
  * DevTasks theme. Plain surfaces and one blue for actions, so the stage colours are the only other colour.
- * Light is the default. data-theme is set on <html> from the "theme" cookie.
+ * Dark is the default. data-theme is set on <html> from the "theme" cookie.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   --ground: light-dark(#f6f7fa, #262a33);
   --surface: light-dark(#ffffff, #30353f);
@@ -25,8 +25,8 @@
   --plinth: light-dark(#fbfcff, #4b5262);
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
+[data-theme='light'] {
+  color-scheme: light;
 }
 
 [data-theme='system'] {
@@ -178,6 +178,14 @@
     box-shadow 150ms ease-out;
 }
 
+/* Where the stairs above the board stand. The ground, the light and the steps are those of the start page. */
+.stairs-stage {
+  --plinth: light-dark(#fbfcff, #4a5270);
+  background:
+    radial-gradient(38rem 22rem at 50% 45%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
+    light-dark(#f3f5fd, #171a26);
+}
+
 /*
  * Rises into place as it is scrolled into view. The browser ties it to the scroll position, so no script runs.
  * Where that is not supported, or less motion is asked for, it is simply there.
@@ -199,9 +207,16 @@
   --ground: light-dark(#f6f7fa, #1b1e26);
 }
 
-/* The start page has a bluer ground, for its deeper colours to sit on. */
+/* The start page has a bluer ground, and everything on it takes that same blue. */
 :root:has(.landing) {
   --ground: light-dark(#f3f5fd, #171a26);
+  --surface: light-dark(#ffffff, #282d40);
+  --line: light-dark(#dfe3f2, #434b66);
+  --plinth: light-dark(#fbfcff, #4a5270);
+  /* The step the page ends on: its front, which is also the ground of the cards, and its lighter top. */
+  --step: light-dark(#e6eafb, #363d56);
+  --step-front: light-dark(#cbd2f0, #4a5270);
+  --cast: light-dark(rgb(52 62 120 / 0.2), rgb(8 10 20 / 0.36));
 }
 
 .landing {
@@ -235,22 +250,192 @@
   background: var(--shade);
 }
 
-/* The page ends in two deep blues, the same in both themes. */
-.band-deep {
-  --shade: #2b2399;
-  color: #fff;
+/*
+ * The page ends on a step like those of the stairs: blocks stand on top of it, and the footer is its front.
+ */
+.closing {
+  --shade:
+    radial-gradient(44rem 20rem at 50% 100%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
+    linear-gradient(var(--ground), color-mix(in srgb, var(--primary) 9%, var(--ground)));
 }
 
-.band-deepest {
-  --shade: #1a1560;
-  color: #dcdffa;
+/* The top of the step, seen from above. */
+.closing::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% - 50vw) 0;
+  z-index: -1;
+  height: 5.5rem;
+  background: linear-gradient(color-mix(in srgb, var(--step-front) 55%, var(--ground)), var(--step-front));
 }
 
-/* Holds a picture. Its colour is that of the status the picture is about, with a side like the steps in the 3D view. */
+.band-footer {
+  --shade: var(--step);
+}
+
+.piles {
+  --size: clamp(3.25rem, 8vw, 6rem);
+  --high: calc(var(--size) * 0.24);
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: calc(var(--size) * 0.75);
+  padding-bottom: 2.75rem;
+  perspective: 60rem;
+}
+
+.pile {
+  position: relative;
+  width: var(--size);
+  height: calc(var(--high) * var(--count));
+  transform-style: preserve-3d;
+  transform: rotateX(-26deg) rotateY(-34deg);
+}
+
+.pile-block {
+  position: absolute;
+  inset: auto 0 calc(var(--high) * var(--index));
+  height: calc(var(--high) - 2px);
+  transform-style: preserve-3d;
+}
+
+.pile-block span {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--stage);
+}
+
+.pile-block span:nth-child(1) {
+  background: color-mix(in srgb, var(--stage) 88%, #1d2233);
+  transform: translateZ(calc(var(--size) / 2));
+}
+
+.pile-block span:nth-child(2) {
+  background: color-mix(in srgb, var(--stage) 74%, #1d2233);
+  transform: rotateY(90deg) translateZ(calc(var(--size) / 2));
+}
+
+.pile-block span:nth-child(3) {
+  bottom: auto;
+  height: var(--size);
+  transform: translateY(-50%) rotateX(90deg);
+}
+
+/* Fades inside its own box, as browsers cut off what reaches out of it in 3D. */
+.pile-cast {
+  --fade: 22px;
+  position: absolute;
+  inset: auto -12px 0;
+  height: calc(var(--size) + 24px);
+  background: var(--cast);
+  mask:
+    linear-gradient(90deg, transparent, #000 var(--fade) calc(100% - var(--fade)), transparent) intersect,
+    linear-gradient(transparent, #000 var(--fade) calc(100% - var(--fade)), transparent);
+  transform: translateY(calc(50% + 1px)) rotateX(90deg) translate(8%, 6%);
+}
+
+/* Holds a picture. It drifts up and down a little, and rests while it is pointed at. */
 .tray {
   --muted: light-dark(#454c63, #c3c8d6);
-  background: light-dark(color-mix(in srgb, var(--stage) 42%, var(--ground)), color-mix(in srgb, var(--stage) 20%, var(--ground)));
-  box-shadow: 0 8px 0 light-dark(color-mix(in srgb, var(--stage) 85%, var(--ink)), color-mix(in srgb, var(--stage) 42%, var(--ground)));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--step);
+}
+
+.story-card {
+  border: 1.5px solid var(--stage);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  transition: border-color 500ms;
+}
+
+/* What repeats is only there when motion is welcome, as shortening it would make it flicker. */
+@media (prefers-reduced-motion: no-preference) {
+  .tray {
+    animation: drift 3.2s ease-in-out infinite alternate;
+  }
+
+  li:nth-child(even) .tray {
+    animation-delay: -1.6s;
+  }
+
+  .tray:hover {
+    animation-play-state: paused;
+  }
+
+  .ringing {
+    transform-origin: 50% 10%;
+    animation: ring 900ms 250ms ease-in-out;
+  }
+
+  .carried {
+    animation: carry 700ms ease-in-out;
+  }
+
+  .nudge-up {
+    animation: nudge-up 1.1s ease-in-out infinite alternate;
+  }
+
+  .nudge-down {
+    animation: nudge-up 1.1s ease-in-out infinite alternate-reverse;
+  }
+
+  /* Comes in from the side as it is scrolled into view. */
+  @supports (animation-timeline: view()) {
+    .glide {
+      animation: glide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 260px;
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 5px;
+  }
+  to {
+    translate: 0 -5px;
+  }
+}
+
+@keyframes ring {
+  20% {
+    rotate: 18deg;
+  }
+  40% {
+    rotate: -15deg;
+  }
+  60% {
+    rotate: 10deg;
+  }
+  80% {
+    rotate: -6deg;
+  }
+}
+
+@keyframes carry {
+  50% {
+    rotate: 4deg;
+    scale: 1.04;
+  }
+}
+
+@keyframes nudge-up {
+  from {
+    translate: 0 2px;
+  }
+  to {
+    translate: 0 -2px;
+  }
+}
+
+@keyframes glide {
+  from {
+    opacity: 0;
+    translate: 5rem 0;
+  }
 }
 
 .accent-text {
@@ -286,44 +471,6 @@
 :is(.landing, .auth) :is(a, button).bg-primary:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 3px;
-}
-
-/* On the deep blue, the main button is the light one. */
-.landing .band-deep a.bg-primary {
-  --cta: #fff;
-  color: #2b2399;
-  box-shadow: 0 10px 24px -10px #0d0a3a;
-}
-
-.landing .band-deep a.bg-primary:hover {
-  background: #e2e4fc;
-}
-
-.landing .band-deep a.bg-primary:focus-visible {
-  outline-color: #fff;
-}
-
-/* The story of one task. What joins the card slides in from the side, and reminders pop up. */
-.story-card p > span {
-  animation: attach 450ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
-}
-
-.pop {
-  animation: pop 400ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
-}
-
-@keyframes attach {
-  from {
-    opacity: 0;
-    translate: 3rem 0;
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0.7;
-  }
 }
 
 /* The pages for logging in: larger fields, and a stack of cards beside them. */

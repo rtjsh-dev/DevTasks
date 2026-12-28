@@ -15,7 +15,7 @@ const COLORS = { light: '#f6f7fa', dark: '#262a33' };
 
 async function savedTheme() {
   const theme = (await cookies()).get('theme')?.value;
-  return theme === 'dark' || theme === 'system' ? theme : 'light';
+  return theme === 'light' || theme === 'system' ? theme : 'dark';
 }
 
 export async function generateViewport(): Promise<Viewport> {

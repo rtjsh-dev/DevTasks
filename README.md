@@ -13,7 +13,7 @@ It began as TrackHire, a job application tracker. That version is still in the h
 ## Features
 
 - **Board:** To do, Doing, Waiting and Done. Drag cards within and between columns, or use the "Move to" menu with a keyboard or phone. Moves show at once and are undone if saving fails. Dropped folds to a strip at the side. Finished and dropped tasks leave the board after a week. Phones show one status at a time.
-- **3D stairs:** the same tasks as blocks on a flight of stairs above the board. Drag a block to another step to move the task, or select it to open it. The stairs can be hidden.
+- **3D stairs:** the same tasks as blocks on a flight of stairs above the board. Drag a block to another step to move the task, or select it to open it. The flag at the top climbs its pole as more of your tasks are done, and each one you finish throws confetti. They are hidden until you select **Show 3D stairs**, and the browser remembers your choice.
 - **Tasks:** the day you plan to do it, start time, due date, priority, tags, place, notes, the people involved, and a warning when the same task is added twice.
 - **Reminders:** at 9:00 the day before a due date, 15 minutes before a start time, and after 3 days in Waiting. They come in the app and by email, and Settings changes when. Add your own, snooze them or mark them as done.
 - **Focus:** a timer for sessions of 25 minutes with breaks in between, and a long break after four. Pick a task and the time counts for it. It goes on after a reload, on every page and in every tab, and shows today's time, the last seven days and your streak. Settings changes the lengths, the sound and whether the next one starts by itself.

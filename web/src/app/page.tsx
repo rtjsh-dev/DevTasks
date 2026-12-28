@@ -3,6 +3,7 @@ import { BackToTop } from '@/components/landing/back-to-top';
 import { Features } from '@/components/landing/features';
 import { LandingBoard, LandingProvider, LandingStairs, SamplePicker } from '@/components/landing/landing';
 import { OwnTaskForm } from '@/components/landing/own-task';
+import { Piles } from '@/components/landing/piles';
 import { Logo } from '@/components/logo';
 import { PageContainer } from '@/components/page-container';
 import { PublicHeader } from '@/components/public-header';
@@ -70,21 +71,36 @@ export default async function Page() {
       <PageContainer as="section" aria-label="What DevTasks does" className="py-16 md:py-24">
         <Features />
       </PageContainer>
-      <section aria-labelledby="plan-title" className="band band-deep py-16 md:py-20">
-        <PageContainer className="reveal flex flex-col items-center gap-6 text-center">
-          <h2 id="plan-title" className="text-[2rem] leading-10 tracking-[-0.02em]">
-            Plan tomorrow in two minutes
-          </h2>
-          <Link href="/board" className={buttonClass({ variant: 'primary' })}>
-            Open your board
-          </Link>
+      <section aria-labelledby="plan-title" className="band closing">
+        <PageContainer className="grid grid-cols-2 items-end gap-x-8 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="reveal flex flex-col items-center gap-6 pt-16 pb-10 text-center max-lg:col-span-2 md:pt-20 lg:order-2 lg:pb-28">
+            <h2 id="plan-title" className="text-[2rem] leading-10 tracking-[-0.02em]">
+              Plan tomorrow in two minutes
+            </h2>
+            <Link href="/board" className={buttonClass({ variant: 'primary' })}>
+              Open your board
+            </Link>
+          </div>
+          <Piles piles={[['todo', 3], ['doing', 2]]} className="lg:order-1" />
+          <Piles piles={[['waiting', 1], ['done', 4]]} className="lg:order-3" />
         </PageContainer>
       </section>
       <BackToTop />
-      <footer className="band band-deepest">
+      <footer className="band band-footer">
         <PageContainer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-6">
           <Logo />
-          <p>Made by Rajesh</p>
+          <p>
+            Made by{' '}
+            <a
+              href="https://github.com/rtjsh-dev"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Rajesh on GitHub"
+              className="inline-flex min-h-11 items-center font-bold underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
+            >
+              Rajesh
+            </a>
+          </p>
         </PageContainer>
       </footer>
     </div>
